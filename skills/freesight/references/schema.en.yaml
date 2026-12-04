@@ -1,0 +1,1228 @@
+tools:
+
+  crossref:
+    description: 'Crossref bibliographic metadata search (150M+ DOIs, mailto polite pool)'
+    schema:
+      type: object
+      properties:
+        query:
+          type: string
+          description: 'Search terms (supports field qualifiers such as "title:attention").'
+        rows:
+          type: integer
+          description: 'Number of results to return (max 100).'
+          default: 20
+        mailto:
+          type: string
+          description: 'Optional contact email (enters the official polite pool and raises rate limits).'
+          default: ''
+      required:
+        - query
+
+  openalex:
+    description: 'OpenAlex academic graph search (250M+ entities, mailto raises limits)'
+    schema:
+      type: object
+      properties:
+        search:
+          type: string
+          description: 'Search terms.'
+        entity:
+          type: string
+          description: 'Entity type: works/authors/sources/institutions/topics.'
+          default: works
+          enum:
+            - works
+            - authors
+            - sources
+            - institutions
+            - topics
+        limit:
+          type: integer
+          description: 'Results per page (max 200).'
+          default: 20
+        mailto:
+          type: string
+          description: 'Optional contact email (official polite identifier that raises rate limits).'
+          default: ''
+      required:
+        - search
+
+  arxiv:
+    description: 'arXiv preprint search (Atom XML, official guidance is 1 request per 3 seconds)'
+    schema:
+      type: object
+      properties:
+        search_query:
+          type: string
+          description: 'Query expression (e.g. all:transformer or ...)'
+        max_results:
+          type: integer
+          description: 'Number of results to return.'
+          default: 20
+        sort:
+          type: string
+          description: 'Sort order (relevance/submittedDate/lastUpdatedDate).'
+          default: relevance
+      required:
+        - search_query
+
+  jp_houjin_bangou:
+    description: 'Japan Corporate Number System Web API (official National Tax Agency; name/number lookup)'
+    schema:
+      type: object
+      properties:
+        name:
+          description: 'Optional trade-name keyword (Japanese).'
+        number:
+          description: 'Optional 13-digit corporate number (takes priority over name).'
+      required: []
+
+  fr_sirene:
+    description: 'French company search via recherche-entreprises (same source as Sirene/RNE, no key required)'
+    schema:
+      type: object
+      properties:
+        query:
+          type: string
+          description: 'Name/SIREN/SIRET keyword.'
+        page:
+          type: integer
+          description: 'Page number (starting at 1).'
+          default: 1
+        limit:
+          type: integer
+          description: 'Results per page (max 20).'
+          default: 10
+      required:
+        - query
+
+  fr_bodacc:
+    description: 'French BODACC official announcement search (key-free alternative to INPI RNE disclosure)'
+    schema:
+      type: object
+      properties:
+        query:
+          type: string
+          description: 'Company name/SIREN/announcement keyword.'
+        limit:
+          type: integer
+          description: 'Number of results to return (max 100).'
+          default: 20
+        start:
+          type: integer
+          description: 'Pagination offset.'
+          default: 0
+      required:
+        - query
+
+  no_brreg:
+    description: 'Norwegian business register open API (Brønnøysund; org number/name lookup)'
+    schema:
+      type: object
+      properties:
+        orgnr:
+          description: 'Optional 9-digit organisation number (takes priority).'
+        name:
+          description: 'Optional name keyword.'
+      required: []
+
+  fdic_banks:
+    description: 'US FDIC bank institution database (assets/branches/status/history)'
+    schema:
+      type: object
+      properties:
+        name:
+          description: 'Optional institution name keyword (uses search=NAME: prefix matching).'
+        filters:
+          description: 'Optional Elasticsearch-style filter passed through directly (e.g. "STALP:CA AND ACTIVE:1").'
+        fields:
+          type: string
+          description: 'Fields to return (comma-separated).'
+          default: 'NAME,CERT,CITY,STALP,ASSET,ACTIVE'
+        limit:
+          type: integer
+          description: 'Number of results to return.'
+          default: 20
+      required: []
+
+  npm_registry:
+    description: 'npm package search (monthly downloads/dependency counts)'
+    schema:
+      type: object
+      properties:
+        text:
+          type: string
+          description: 'Search keyword.'
+        size:
+          type: integer
+          description: 'Number of results to return (max 250).'
+          default: 20
+      required:
+        - text
+
+  pypi_metadata:
+    description: 'PyPI package metadata (versions/dependencies/classifiers)'
+    schema:
+      type: object
+      properties:
+        package:
+          type: string
+          description: 'Package name (e.g. requests).'
+      required:
+        - package
+
+  pypi_downloads:
+    description: 'PyPI package download count over the last 30 days'
+    schema:
+      type: object
+      properties:
+        package:
+          type: string
+          description: 'Package name.'
+      required:
+        - package
+
+  ecosyste_ms:
+    description: 'Open-source ecosystem mirror repository metadata; an alternative channel for bulk anonymous GitHub access'
+    schema:
+      type: object
+      properties:
+        host:
+          type: string
+          description: 'Code hosting platform (GitHub/GitLab).'
+          default: GitHub
+        owner:
+          type: string
+          description: 'Repository owner.'
+          default: ''
+        repo:
+          type: string
+          description: 'Repository name.'
+          default: ''
+      required: []
+
+  wordpress_plugins:
+    description: 'WordPress plugin directory (install counts/ratings for 67k+ plugins; roughly 34k pages observed)'
+    schema:
+      type: object
+      properties:
+        page:
+          type: integer
+          description: 'Page number (starting at 1).'
+          default: 1
+        per_page:
+          type: integer
+          description: 'Results per page (max 100).'
+          default: 50
+        browse:
+          type: string
+          description: 'Sorting dimension: popular/new/updated/top-rated.'
+          default: popular
+          enum:
+            - popular
+            - new
+            - updated
+            - top-rated
+      required: []
+
+  huggingface_hub:
+    description: 'HuggingFace model/dataset/Spaces search and trending charts (AI product radar)'
+    schema:
+      type: object
+      properties:
+        kind:
+          type: string
+          description: 'Resource type: models/datasets/spaces.'
+          default: models
+          enum:
+            - models
+            - datasets
+            - spaces
+        search:
+          type: string
+          description: 'Optional keyword.'
+          default: ''
+        sort:
+          type: string
+          description: 'Optional sort field (use likes for Space trends; direction handled internally).'
+          default: ''
+        limit:
+          type: integer
+          description: 'Number of results to return.'
+          default: 20
+      required: []
+
+  github_public:
+    description: 'GitHub anonymous REST API (search 10/min, core 60/h; use ecosyste_ms for bulk access)'
+    schema:
+      type: object
+      properties:
+        repo:
+          description: 'Optional full repository name in "owner/name" form (takes priority).'
+        query:
+          description: 'Optional search syntax (e.g. "competitive intelligence language:python").'
+        per_page:
+          type: integer
+          description: 'Results per page for search (max 100).'
+          default: 10
+      required: []
+
+  sec_edgar:
+    description: 'SEC EDGAR filing history (CIK) and full-text search (Form D to uncover stealth funding)'
+    schema:
+      type: object
+      properties:
+        cik:
+          description: 'Optional 10-digit CIK string (e.g. "0001318605").'
+        query:
+          description: 'Optional full-text search term (use quotes for exact matching).'
+        forms:
+          description: 'Optional form type filter for the search (e.g. "8-K"/"D").'
+      required: []
+
+  rdap_domain:
+    description: '.com/.net domain RDAP registration intelligence (new domains are a signal of new products)'
+    schema:
+      type: object
+      properties:
+        domain:
+          type: string
+          description: 'Fully qualified domain name (e.g. openai.com).'
+        tld_api:
+          description: 'Optional custom RDAP service endpoint; defaults to Verisign for .com/.net. Other suffixes (.io/.so, etc.) require the matching registry endpoint.'
+      required:
+        - domain
+
+  common_crawl:
+    description: 'Common Crawl domain index (snapshot time/URL/MIME; useful for bulk discovery)'
+    schema:
+      type: object
+      properties:
+        url:
+          type: string
+          description: 'Target domain (wildcards allowed, e.g. example.com/*).'
+        snapshot:
+          type: string
+          description: 'Snapshot identifier (defaults to the 2024-33 crawl).'
+          default: CC-MAIN-2024-33
+        limit:
+          type: integer
+          description: 'Number of results to return.'
+          default: 10
+      required:
+        - url
+
+  hn_algolia:
+    description: 'Full-history Hacker News search (Show HN/Ask HN/comments), with time range and tag filtering'
+    schema:
+      type: object
+      properties:
+        query:
+          type: string
+          description: 'Search term; supports Algolia syntax (quotes for exact match, prefix*).'
+        tags:
+          type: string
+          description: 'Tag filter: story(posts)/show_hn/comment/ask_hn, comma-separated for multiple values'
+          default: story
+        hits_per_page:
+          type: integer
+          description: 'Results per page (max 1000).'
+          default: 30
+        page:
+          type: integer
+          description: 'Page number (starting at 0).'
+          default: 0
+      required:
+        - query
+
+  hn_firebase:
+    description: 'Hacker News real-time data (top/new/best post IDs and individual item content)'
+    schema:
+      type: object
+      properties:
+        kind:
+          type: string
+          description: 'List type: topstories/newstories/beststories; ignored when item_id is provided.'
+          default: topstories
+          enum:
+            - topstories
+            - newstories
+            - beststories
+        item_id:
+          description: 'Optional specific post/comment ID (pass this to fetch details).'
+      required: []
+
+  rapiddns:
+    description: 'RapidDNS subdomain aggregation (HTML table parsing, includes IP mapping for A/AAAA records)'
+    schema:
+      type: object
+      properties:
+        domain:
+          type: string
+          description: 'Root domain (e.g. example.com).'
+      required:
+        - domain
+
+  subdomain_center:
+    description: 'Subdomain Center subdomain aggregation API (direct JSON output)'
+    schema:
+      type: object
+      properties:
+        domain:
+          type: string
+          description: 'Root domain (e.g. example.com).'
+      required:
+        - domain
+
+  otx_passive_dns:
+    description: 'AlienVault OTX passive DNS history (deduplicated historical resolution records)'
+    schema:
+      type: object
+      properties:
+        domain:
+          type: string
+          description: 'Root domain (e.g. example.com).'
+      required:
+        - domain
+
+  hackertarget:
+    description: 'HackerTarget hostsearch (no key required, daily quota; subdomains + IP mapping)'
+    schema:
+      type: object
+      properties:
+        domain:
+          type: string
+          description: 'Root domain (e.g. example.com).'
+      required:
+        - domain
+
+  shodan_internetdb:
+    description: 'Shodan InternetDB IP profile (open ports/CPE/vulnerability tags, no key required)'
+    schema:
+      type: object
+      properties:
+        ip:
+          type: string
+          description: 'IPv4 or IPv6 address string.'
+      required:
+        - ip
+
+  certspotter:
+    description: 'Certificate Spotter CT log (redundant source for crt_sh, includes subdomain expansion)'
+    schema:
+      type: object
+      properties:
+        domain:
+          type: string
+          description: 'Root domain (e.g. example.com).'
+      required:
+        - domain
+
+  wayback_cdx:
+    description: 'Wayback Machine CDX archive index (list of historical URLs under a domain)'
+    schema:
+      type: object
+      properties:
+        domain:
+          type: string
+          description: 'Root domain (e.g. example.com).'
+        limit:
+          type: integer
+          description: 'Maximum number of results (enforced on the CDX side; <= 1000 recommended).'
+          default: 100
+      required:
+        - domain
+
+  itunes_search:
+    description: 'App Store app metadata search, supporting multiple country storefronts and software/music/movie entities'
+    schema:
+      type: object
+      properties:
+        term:
+          type: string
+          description: 'Search keyword (app name/keyword).'
+        country:
+          type: string
+          description: 'ISO country code determining the storefront region (e.g. us/jp/cn).'
+          default: us
+        entity:
+          type: string
+          description: 'Search entity type; use software for app research.'
+          default: software
+        limit:
+          type: integer
+          description: 'Results per page (max 200).'
+          default: 20
+      required:
+        - term
+
+  itunes_reviews:
+    description: 'App Store user reviews (rating/title/body), paginated by app and country storefront'
+    schema:
+      type: object
+      properties:
+        app_id:
+          description: 'Apple app numeric ID (numeric bundle id, not the package name string).'
+        country:
+          type: string
+          description: 'ISO country code.'
+          default: us
+        page:
+          type: integer
+          description: 'Page number (starting at 1, roughly 10-page limit).'
+          default: 1
+      required:
+        - app_id
+
+  itunes_charts:
+    description: 'App Store charts by country (free/paid/top grossing), up to 200 entries per call'
+    schema:
+      type: object
+      properties:
+        country:
+          type: string
+          description: 'ISO country code.'
+          default: us
+        chart:
+          type: string
+          description: 'Chart type: top free/top paid/top grossing'
+          default: topfreeapplications
+          enum:
+            - topfreeapplications
+            - toppaidapplications
+            - topgrossingapplications
+        limit:
+          type: integer
+          description: 'Entry limit, up to 200.'
+          default: 100
+        genre:
+          description: 'Optional App Store category ID (e.g. 6015 for games).'
+      required: []
+
+  greenhouse_jobs:
+    description: 'Greenhouse ATS public job board (positions/locations/departments/update times)'
+    schema:
+      type: object
+      properties:
+        company:
+          type: string
+          description: 'Company slug (Greenhouse board identifier, e.g. anthropic; not the full company name).'
+      required:
+        - company
+
+  lever_jobs:
+    description: 'Lever ATS public job board (positions/locations/teams/remote flag)'
+    schema:
+      type: object
+      properties:
+        company:
+          type: string
+          description: 'Company slug (e.g. palantir; returns 404 when it does not exist).'
+      required:
+        - company
+
+  worldbank:
+    description: 'World Bank indicator API (country x indicator time series, no key required)'
+    schema:
+      type: object
+      properties:
+        indicator:
+          type: string
+          description: 'Indicator code (e.g. NY.GDP.MKTP.CD nominal GDP; SP.POP.TOTL population; catalogue at api.worldbank.org/v2/indicator).'
+          default: NY.GDP.MKTP.CD
+        country:
+          type: string
+          description: 'Country ISO code or all (multiple countries separated by semicolons, e.g. "US;CN;JP").'
+          default: all
+        date:
+          description: 'Optional time window (e.g. "2020:2025" or a single year "2025").'
+        limit:
+          type: integer
+          description: 'Results per page (server default 50, max roughly 32512).'
+          default: 100
+      required: []
+
+  eurostat:
+    description: 'Eurostat API (dataset x dimension filtering, JSON-stat output)'
+    schema:
+      type: object
+      properties:
+        dataset:
+          type: string
+          description: 'Dataset code (e.g. prc_hicp_indr inflation; t20205010 population; catalogue at ec.europa.eu/eurostat/databrowser).'
+        filters:
+          description: 'Optional dimension filters (e.g. {"geo": "DE", "time": "2024"}); values support comma-separated multi-select (server-side OR semantics).'
+        limit:
+          type: integer
+          description: 'Truncation limit for entries other than lastUpdates (protects memory when the overall response is large).'
+          default: 100
+      required:
+        - dataset
+
+  oecd:
+    description: 'OECD SDMX-JSON statistics API (dataset + dimension filtering, no key required)'
+    schema:
+      type: object
+      properties:
+        dataset:
+          type: string
+          description: 'Dataset identifier (e.g. "OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA"). Note that the number of dimensions changes as datasets evolve (DF_QNA is now 13-dimensional), so dimension keys should follow the current DSD, e.g. "Q..BEL...B1GQ.......".'
+        filter:
+          type: string
+          description: 'Dimension filter in SDMX syntax; the number of dot positions must match the dataset dimension count, a blank position means no filtering and all means no filtering at all.'
+          default: all
+        start:
+          description: 'Optional start period (e.g. "2023-Q1").'
+        end:
+          description: 'Optional end period.'
+      required:
+        - dataset
+
+  imf:
+    description: 'IMF SDMX statistics API (CompactData; IFS and similar dataset families)'
+    schema:
+      type: object
+      properties:
+        dataset:
+          type: string
+          description: 'Dataset code (IFS international finance / WEO World Economic Outlook, etc.).'
+          default: IFS
+        key:
+          type: string
+          description: 'Series key (frequency.country.indicator, e.g. A.US.NGDP; the number of dot positions varies by dataset dimensions).'
+          default: A.US.NGDP
+        start:
+          description: 'Optional start period (e.g. "2020").'
+        end:
+          description: 'Optional end period.'
+      required: []
+
+  cn_stats:
+    description: 'China National Bureau of Statistics data interface (has anti-scraping; best-effort channel)'
+    schema:
+      type: object
+      properties:
+        zb_code:
+          type: string
+          description: 'Indicator code (e.g. A0201 total GDP; A0202 GDP growth; the catalogue can be browsed level by level in the official data browser).'
+          default: A0201
+        dbcode:
+          type: string
+          description: 'Database code (hgnd annual / hgyd monthly / hgjd quarterly).'
+          default: hgnd
+      required: []
+
+  itchio_feed:
+    description: 'itch.io latest indie game RSS (raw XML text)'
+    schema:
+      type: object
+      properties:
+        feed:
+          type: string
+          description: 'newest(latest)/popular/free'
+          default: newest
+          enum:
+            - newest
+            - popular
+            - free
+      required: []
+
+  crt_sh:
+    description: 'CT certificate transparency log subdomain discovery (slow source: serial calls, long timeouts, exponential backoff)'
+    schema:
+      type: object
+      properties:
+        domain:
+          type: string
+          description: 'Root domain (e.g. openai.com).'
+      required:
+        - domain
+
+  rubygems:
+    description: 'RubyGems package details/search (downloads/versions/dependencies)'
+    schema:
+      type: object
+      properties:
+        name:
+          description: 'Optional gem name (takes priority; returns single-package metadata).'
+        search:
+          description: 'Optional search term (used when name is not provided).'
+      required: []
+
+  crates:
+    description: 'crates.io Rust package details/search (versions/downloads)'
+    schema:
+      type: object
+      properties:
+        crate:
+          description: 'Optional crate name (takes priority).'
+        search:
+          description: 'Optional search term.'
+        limit:
+          type: integer
+          description: 'Number of search results to return.'
+          default: 10
+      required: []
+
+  packagist:
+    description: 'Packagist PHP package details/search (versions/downloads/maintainers)'
+    schema:
+      type: object
+      properties:
+        package:
+          description: 'Optional fully qualified vendor/name (takes priority).'
+        search:
+          description: 'Optional search term.'
+        limit:
+          type: integer
+          description: 'Number of search results to return.'
+          default: 10
+      required: []
+
+  nuget:
+    description: 'NuGet .NET package version list/search (flatcontainer + search service)'
+    schema:
+      type: object
+      properties:
+        package_id:
+          description: 'Optional package ID (takes priority; returns the full array of version numbers).'
+        search:
+          description: 'Optional search term.'
+        take:
+          type: integer
+          description: 'Number of search results to return.'
+          default: 10
+      required: []
+
+  dockerhub:
+    description: 'Docker Hub image repository details/search (pull counts/stars, anonymous rate limits)'
+    schema:
+      type: object
+      properties:
+        repo:
+          description: 'Optional repository name (official images need the library/ prefix, e.g. library/nginx).'
+        search:
+          description: 'Optional search term.'
+        limit:
+          type: integer
+          description: 'Number of search results to return.'
+          default: 10
+      required: []
+
+  repology:
+    description: 'Repology cross-distribution package version aggregation (unreachable from some network environments)'
+    schema:
+      type: object
+      properties:
+        project:
+          type: string
+          description: 'Project identifier (e.g. firefox / python).'
+      required:
+        - project
+
+  discourse:
+    description: 'Discourse forum public JSON reading (latest/top/categories, any instance)'
+    schema:
+      type: object
+      properties:
+        base_url:
+          type: string
+          description: 'Forum base URL (e.g. https://meta.discourse.org).'
+        resource:
+          type: string
+          description: 'Resource path (e.g. latest/top/c/feedback; categories can use the c/{slug} form, the server redirects to a path with an id).'
+          default: latest
+        page:
+          type: integer
+          description: 'Page number (starting at 1).'
+          default: 1
+      required:
+        - base_url
+
+  fdroid:
+    description: 'F-Droid open-source Android app package details (version/signature/permission metadata)'
+    schema:
+      type: object
+      properties:
+        package:
+          type: string
+          description: 'Application package name (e.g. org.fdroid.fdroid).'
+      required:
+        - package
+
+  ddg_search:
+    description: 'DuckDuckGo web/news search (ddgs library with browser fingerprint emulation)'
+    schema:
+      type: object
+      properties:
+        query:
+          type: string
+          description: 'Search term.'
+        max_results:
+          type: integer
+          description: 'Maximum number of results to return.'
+          default: 10
+        region:
+          type: string
+          description: 'Region code (e.g. wt-wt global / us-en / zh-cn).'
+          default: wt-wt
+        kind:
+          type: string
+          description: 'text(web)/news.'
+          default: text
+          enum:
+            - text
+            - news
+      required:
+        - query
+
+  searxng:
+    description: 'SearXNG metasearch public instances (JSON preferred, HTML fallback parsing)'
+    schema:
+      type: object
+      properties:
+        query:
+          type: string
+          description: 'Search term.'
+        instance:
+          type: string
+          description: 'Instance base URL (public instances are unstable; self-hosting is recommended for production).'
+          default: https://searx.be
+        limit:
+          type: integer
+          description: 'Maximum number of results to return.'
+          default: 10
+        categories:
+          type: string
+          description: 'Search categories (general/images/news/it/science, etc.).'
+          default: general
+      required:
+        - query
+
+  baidu:
+    description: 'Baidu web search (SERP regex parsing; easily triggers security verification)'
+    schema:
+      type: object
+      properties:
+        query:
+          type: string
+          description: 'Search term.'
+        limit:
+          type: integer
+          description: 'Maximum number of results to return (Baidu rn parameter, max roughly 50).'
+          default: 10
+      required:
+        - query
+
+  yahoo:
+    description: 'Yahoo web search (SERP regex parsing)'
+    schema:
+      type: object
+      properties:
+        query:
+          type: string
+          description: 'Search term.'
+        limit:
+          type: integer
+          description: 'Maximum number of results to return.'
+          default: 10
+      required:
+        - query
+
+  mojeek:
+    description: 'Mojeek independent-index web search (direct httpx calls return an empty shell; a browser session is required)'
+    schema:
+      type: object
+      properties:
+        query:
+          type: string
+          description: 'Search term.'
+        limit:
+          type: integer
+          description: 'Maximum number of results to return.'
+          default: 10
+      required:
+        - query
+
+  wikipedia:
+    description: 'Wikipedia REST search/page summary (multilingual)'
+    schema:
+      type: object
+      properties:
+        query:
+          type: string
+          description: 'Search term (mutually exclusive with title).'
+          default: ''
+        language:
+          type: string
+          description: 'Language edition code (e.g. en/zh/ja).'
+          default: en
+        limit:
+          type: integer
+          description: 'Maximum number of search results to return.'
+          default: 10
+        title:
+          description: 'Optional page title (when provided, returns the REST summary for that page instead).'
+      required: []
+
+  wikidata:
+    description: 'Wikidata SPARQL queries (structured knowledge graph, conservative rate limit)'
+    schema:
+      type: object
+      properties:
+        sparql:
+          type: string
+          description: 'Full SPARQL query statement (SELECT/ASK form).'
+      required:
+        - sparql
+
+  gdelt:
+    description: 'GDELT 2.0 global news article index (rate limit of 1 request per 5 seconds)'
+    schema:
+      type: object
+      properties:
+        query:
+          type: string
+          description: 'GDELT query syntax (supports booleans and domain qualifiers such as "notion site:techcrunch.com").'
+        timespan:
+          type: string
+          description: 'Time window (e.g. 1d/1w/3m); or explicit start and end dates "20260101000000,20260901000000".'
+          default: 1w
+        limit:
+          type: integer
+          description: 'maxrecords cap (hard server-side limit of 250).'
+          default: 30
+        mode:
+          type: string
+          description: 'artlist(article list)/timelinevol(daily volume).'
+          default: artlist
+      required:
+        - query
+
+  bluesky:
+    description: 'Bluesky public search (account search / post full-text search)'
+    schema:
+      type: object
+      properties:
+        q:
+          type: string
+          description: 'Search term.'
+        method:
+          type: string
+          description: 'actor_search(accounts, uses searchActors) / post_search(posts, uses searchPosts).'
+          default: actor_search
+          enum:
+            - actor_search
+            - post_search
+        limit:
+          type: integer
+          description: 'Number of results to return.'
+          default: 10
+      required:
+        - q
+
+  mastodon_trends:
+    description: 'Mastodon trending tags/posts/links (public timeline requires authentication, so only trends are available)'
+    schema:
+      type: object
+      properties:
+        kind:
+          type: string
+          description: 'tags/posts(statuses)/links.'
+          default: tags
+          enum:
+            - tags
+            - statuses
+            - links
+        limit:
+          type: integer
+          description: 'Number of entries (max 40).'
+          default: 20
+      required: []
+
+  v2ex:
+    description: 'V2EX hot/new topics (the Share Node section is where Chinese indie products launch)'
+    schema:
+      type: object
+      properties:
+        kind:
+          type: string
+          description: 'hot(hot topics)/latest(newest).'
+          default: hot
+          enum:
+            - hot
+            - latest
+      required: []
+
+  reddit:
+    description: 'Reddit subreddit public reading (json/rss, strict anonymous rate limits)'
+    schema:
+      type: object
+      properties:
+        subreddit:
+          type: string
+          description: 'Subreddit name (all for a site-wide aggregation).'
+          default: all
+        listing:
+          type: string
+          description: 'Sort dimension: hot/new/top/rising.'
+          default: hot
+          enum:
+            - hot
+            - new
+            - top
+            - rising
+        limit:
+          type: integer
+          description: 'Maximum number of entries.'
+          default: 25
+        fmt:
+          type: string
+          description: 'json(structured children)/rss(feed entries).'
+          default: json
+          enum:
+            - json
+            - rss
+      required: []
+
+  youtube_rss:
+    description: 'YouTube channel/playlist RSS (official key-free update feed)'
+    schema:
+      type: object
+      properties:
+        channel_id:
+          description: 'Optional channel ID starting with UC (searchable in the page source as channel_id).'
+        playlist_id:
+          description: 'Optional playlist ID (takes priority over channel_id).'
+        limit:
+          type: integer
+          description: 'Maximum number of entries (each official feed holds roughly 15 items).'
+          default: 15
+      required: []
+
+  google_news:
+    description: 'Google News RSS search (supports site: targeting and multilingual locales)'
+    schema:
+      type: object
+      properties:
+        query:
+          type: string
+          description: 'Search term (supports site:example.com to target a single outlet).'
+        hl:
+          type: string
+          description: 'Interface language (e.g. en-US / zh-CN / ja-JP).'
+          default: en-US
+        gl:
+          type: string
+          description: 'Region code (e.g. US / CN / JP).'
+          default: US
+        ceid:
+          type: string
+          description: 'Country:language (paired with hl/gl, e.g. CN:zh-Hans).'
+          default: 'US:en'
+        limit:
+          type: integer
+          description: 'Maximum number of entries.'
+          default: 20
+      required:
+        - query
+
+  rsshub:
+    description: 'RSSHub route reading (a bridge into the Chinese social media ecosystem; the instance can be customised)'
+    schema:
+      type: object
+      properties:
+        route:
+          type: string
+          description: 'Route path starting with / (e.g. /weibo/user/1195230310; the full route table is at docs.rsshub.app).'
+        instance:
+          type: string
+          description: 'Instance base URL (use your own address for a self-hosted instance).'
+          default: https://rsshub.app
+        limit:
+          type: integer
+          description: 'Maximum number of entries.'
+          default: 20
+      required:
+        - route
+
+  lobsters:
+    description: 'Lobsters tech community post list (JSON)'
+    schema:
+      type: object
+      properties:
+        category:
+          type: string
+          description: 'hottest/newest submissions/recent activity.'
+          default: hottest
+          enum:
+            - hottest
+            - newest
+            - recent
+        limit:
+          type: integer
+          description: 'Maximum number of entries.'
+          default: 20
+      required: []
+
+  steam_store:
+    description: 'Steam store search/app details (appdetails has a hidden rate limit of about 200 per 5 minutes; a 429 requires a 5-minute cooldown)'
+    schema:
+      type: object
+      properties:
+        term:
+          description: 'Optional search term (catalogue search).'
+        appid:
+          description: 'Optional app ID (details endpoint; takes priority over term).'
+        cc:
+          type: string
+          description: 'Country code (affects the price region).'
+          default: us
+        lang:
+          type: string
+          description: 'Response language.'
+          default: en
+      required: []
+
+  steamspy:
+    description: 'SteamSpy player/sales estimates (serial rate limit; top100 charts and single-game details)'
+    schema:
+      type: object
+      properties:
+        request:
+          type: string
+          description: 'Query type: two-week chart/all-time chart/weekly chart/all/single-game details'
+          default: top100in2weeks
+          enum:
+            - top100in2weeks
+            - top100forever
+            - top100weekly
+            - all
+            - appdetails
+        appid:
+          description: 'The game ID when request is "appdetails".'
+      required: []
+
+  urlscan:
+    description: 'urlscan.io public scan records (page URL/IP/ASN/scan time)'
+    schema:
+      type: object
+      properties:
+        domain:
+          type: string
+          description: 'Root domain (e.g. example.com).'
+        limit:
+          type: integer
+          description: 'Maximum number of results (urlscan cap of 10000, default 20).'
+          default: 20
+      required:
+        - domain
+
+  hudsonrock:
+    description: 'Hudson Rock infostealer domain breach profile (credential hit scale/leaked URLs; involves sensitive data)'
+    schema:
+      type: object
+      properties:
+        domain:
+          type: string
+          description: 'Root domain (e.g. example.com).'
+      required:
+        - domain
+
+  yc_companies:
+    description: 'YC company directory static JSON (batch/industry/tags, maintained by the yc-oss community)'
+    schema:
+      type: object
+      properties:
+        kind:
+          type: string
+          description: 'Directory dimension; batch/industry/tag require a slug'
+          default: meta
+          enum:
+            - meta
+            - all
+            - top
+            - hiring
+            - nonprofit
+            - batch
+            - industry
+            - tag
+            - changes
+        slug:
+          type: string
+          description: 'The identifier when kind is batch (e.g. "s2026"), industry (e.g. "fintech") or tag (e.g. "artificial-intelligence").'
+          default: ''
+      required: []
+
+  sec_form_d:
+    description: 'SEC Form D private placement disclosure search (stealth funding signal, restricted to forms=D)'
+    schema:
+      type: object
+      properties:
+        query:
+          type: string
+          description: 'Search term (company name/brand name; the server performs quoted exact matching).'
+        date_range:
+          description: 'Optional time window (e.g. "10d"/"1y"/"2026-01-01,").'
+        limit:
+          type: integer
+          description: 'Number of results to return (takes the first entries of the response hits).'
+          default: 30
+      required:
+        - query
+
+  signal_nfx:
+    description: 'Signal NFX investor lists (embedded JSON extraction; sensitive to page redesigns)'
+    schema:
+      type: object
+      properties:
+        list_slug:
+          type: string
+          description: 'List identifier (e.g. fin-tech / ai-ml / b2b; the full catalogue is at signal.nfx.com/investor-lists).'
+          default: fin-tech
+      required: []
+
+  jina_reader:
+    description: 'Jina Reader headless page rendering (r.jina.ai, no key required, about 20 RPM per IP)'
+    schema:
+      type: object
+      properties:
+        url:
+          type: string
+          description: 'Full URL of the target page (http/https).'
+      required:
+        - url
+
+  allorigins:
+    description: 'AllOrigins raw content proxy (no key required, no rendering)'
+    schema:
+      type: object
+      properties:
+        url:
+          type: string
+          description: 'Full URL of the target page.'
+      required:
+        - url
+
+  codetabs:
+    description: 'codetabs raw content proxy (no key required, no rendering)'
+    schema:
+      type: object
+      properties:
+        url:
+          type: string
+          description: 'Full URL of the target page.'
+      required:
+        - url
+
+  corsproxy:
+    description: 'corsproxy.io raw content proxy (no key required, no rendering)'
+    schema:
+      type: object
+      properties:
+        url:
+          type: string
+          description: 'Full URL of the target page.'
+      required:
+        - url
